@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Bông — hình tĩnh 22 biểu cảm</title>
+<title>Bông — hình tĩnh 30 tư thế</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--bg:#fff6ec;--card:#fff;--ink:#4a2b3a;--mut:#9a7284;--pink:#ff7fa5;--line:#f3d9e2}
@@ -33,7 +33,7 @@ h1{font-size:19px;margin:0}.sub{font-size:12px;color:var(--mut)}
 .note{font-size:12px;color:var(--mut);text-align:center}
 </style></head><body>
 <div class="wrap">
-<header><div><h1>Bông 🌸</h1><div class="sub">Hình tĩnh 22 biểu cảm · chạm Bông để chọc · kéo để di chuyển</div></div>
+<header><div><h1>Bông 🌸</h1><div class="sub">Hình tĩnh 30 tư thế · chạm Bông để chọc · kéo để di chuyển</div></div>
 <button class="toggle" id="theme">🌙 Đêm</button></header>
 
 <div class="stage" id="stage">
@@ -71,7 +71,11 @@ const A=[
 ['cry','Khóc','Hu hu… anh dỗ em đi 😭'],['sorry','Xin lỗi','Em xin lỗi anh mà… 🥺'],
 ['kiss','Hôn gió','Moah! Gửi anh nè 😘'],['cheer','Cổ vũ','Cố lên anh ơi! Em cổ vũ nè 🎉'],
 ['curious','Tò mò','Anh đang làm gì vậy? 👀'],['think','Suy nghĩ','Để em nghĩ đã… à, có ý rồi! 💡'],
-['yawn','Ngáp','Oáp… em buồn ngủ quá 🥱'],['tired','Mệt lả','Em mệt lả rồi anh ơi… 😩']];
+['yawn','Ngáp','Oáp… em buồn ngủ quá 🥱'],['tired','Mệt lả','Em mệt lả rồi anh ơi… 😩'],
+['guide','Chỉ đường','Đi theo em nè anh, em chỉ đường cho 👉'],['waiting','Chờ đợi','Em đang chờ người hợp với anh nè… ⏳'],
+['matched','Ghép thành công','Ghép được rồi anh ơi! Vào chào bạn ấy đi 💗'],['milestone','Chúc mừng mốc','Chúc mừng anh đạt mốc mới! 🏆'],
+['comeback','Nhắc quay lại','Anh ơi, lâu rồi chưa ghé, em nhớ anh ⏰'],['maintenance','Xin lỗi hệ thống','Em xin lỗi, hệ thống đang trục trặc một chút 🔧'],
+['warning','Cảnh báo nhẹ','Anh ơi, mình nhẹ nhàng với nhau nha ⚠️'],['premium','Premium','Nâng Premium để em phục vụ anh hết mình 👑']];
 const bong=document.getElementById('bong'),bubble=document.getElementById('bubble'),
 stage=document.getElementById('stage'),grid=document.getElementById('grid');
 let cur='',poke=0,autoOn=true,autoTimer=null,seqTimer=null;
