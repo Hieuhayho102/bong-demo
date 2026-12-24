@@ -1,90 +1,202 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Bông — cử động thật</title>
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bông — video chuyển động nối tiếp</title>
 <style>
-*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-body{background:linear-gradient(180deg,#fff5f7,#ffe9ef);min-height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-body.night{background:linear-gradient(180deg,#241a2e,#171020);color:#f6e8f0}
-header{padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
-header b{font-size:17px} .hud{font-size:12px;opacity:.75}
-#stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center}
-#bubble{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:#fff;color:#5b2a3a;
- padding:8px 14px;border-radius:18px;font-size:15px;box-shadow:0 4px 16px rgba(200,80,120,.18);max-width:88%;text-align:center;z-index:3}
-body.night #bubble{background:#3a2745;color:#ffe9f3}
-#bongWrap{width:min(74vw,320px);aspect-ratio:1;position:relative;touch-action:none;cursor:grab;will-change:transform}
-.layer{position:absolute;inset:0;background-repeat:no-repeat;will-change:background-position,opacity}
-#shadow{position:absolute;left:22%;right:22%;bottom:2%;height:5%;background:radial-gradient(ellipse,rgba(160,60,100,.35),transparent 70%);border-radius:50%}
-#btns{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:8px 10px 12px}
-button{border:0;border-radius:12px;padding:9px 2px;font-size:12.5px;background:#fff;color:#7a3350;
- box-shadow:0 2px 8px rgba(200,80,120,.14);cursor:pointer}
-button:active,button.on{background:#ff8fb3;color:#fff}
-body.night button{background:#3a2745;color:#ffd9e8}
-#row{display:flex;gap:6px;padding:0 10px}
-#row button{flex:1;font-weight:600}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#fff7f3;color:#3d2c35;min-height:100dvh;overflow-x:hidden;transition:background .4s,color .4s}
+body.night{background:#1d1626;color:#f3e9f2}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px}
+header b{font-size:17px}.sub{font-size:12px;opacity:.65}
+button{font:inherit;border:1px solid #f0c9d8;background:#fff;color:#3d2c35;border-radius:999px;padding:7px 12px;cursor:pointer}
+body.night button{background:#2c2138;color:#f3e9f2;border-color:#4a3a5c}
+#hud{font-size:12px;opacity:.75;font-variant-numeric:tabular-nums}
+#stage{position:relative;height:46dvh;min-height:320px;margin:0 10px;border-radius:20px;background:linear-gradient(160deg,#ffeef4,#fff7f3);overflow:hidden}
+body.night #stage{background:linear-gradient(160deg,#2c2138,#1d1626)}
+.card{position:absolute;left:14px;right:14px;background:rgba(255,255,255,.75);border-radius:14px;padding:10px 12px;font-size:13px}
+body.night .card{background:rgba(255,255,255,.08)}
+#bongWrap{position:absolute;width:280px;height:280px;left:50%;top:46%;transform:translate(-50%,-50%);touch-action:none;cursor:grab;z-index:3}
+#bongWrap:active{cursor:grabbing}
+#cv{width:100%;height:100%;display:block;pointer-events:none}
+#bubble{position:absolute;left:50%;top:6px;transform:translateX(-50%) scale(.9);background:#fff;color:#3d2c35;border:1px solid #f0c9d8;border-radius:16px;padding:8px 12px;font-size:14px;max-width:82%;text-align:center;opacity:0;transition:opacity .25s,transform .25s;z-index:4;pointer-events:none;box-shadow:0 4px 18px rgba(190,90,130,.15)}
+#bubble.show{opacity:1;transform:translateX(-50%) scale(1)}
+#controls{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px 4px}
+#controls button{font-weight:600}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;padding:10px 14px 18px}
+#grid button{padding:10px 6px;font-size:13px}
+#grid button.on{background:#ff8fb3;color:#fff;border-color:#ff8fb3}
+#msgCell{display:none;margin:10px 14px;padding:12px;border-radius:16px;background:#ffeef4;align-items:center;gap:12px;cursor:pointer}
+body.night #msgCell{background:#2c2138}
+#msgCell img{width:52px;height:52px;border-radius:50%}
 </style></head><body>
-<header><b>🌸 Bông</b><span class="hud" id="hud">— FPS</span>
-<button id="night" style="flex:0 0 auto;padding:7px 12px">🌙 Đêm</button></header>
-<div id="stage"><div id="bubble">Chào anh! Em là Bông nè 🌸</div>
-<div id="bongWrap"><div id="shadow"></div><div class="layer" id="L0"></div><div class="layer" id="L1"></div></div></div>
-<div id="row"><button id="seq">▶ Chuỗi tình huống</button><button id="auto">🎲 Tự diễn</button><button id="poke">👆 Chọc Bông</button></div>
-<div id="btns"></div>
+<header><div><b>Bông</b> <span class="sub">video chuyển động nối tiếp · 22 biểu cảm</span></div>
+<div style="display:flex;gap:8px;align-items:center"><span id="hud"></span><button id="themeBtn">Đêm</button></div></header>
+
+<div id="stage">
+  <div class="card" style="top:14px">ChatVN · Trò chuyện ẩn danh</div>
+  <div class="card" style="bottom:14px">Ghép ngẫu nhiên toàn cầu · Cộng đồng · Tin nhắn</div>
+  <div id="bubble"></div>
+  <div id="bongWrap"><canvas id="cv" width="320" height="320"></canvas></div>
+</div>
+
+<div id="msgCell"><img id="cellImg" alt="Bông"><div><b>Bông</b><div class="sub">Em ở đây nè, chạm để gọi em ra</div></div></div>
+
+<div id="controls">
+  <button id="seqBtn">▶ Chuỗi tình huống dài</button>
+  <button id="pokeBtn">Chọc Bông</button>
+  <button id="offBtn">Tắt Bông</button>
+</div>
+<div id="grid"></div>
+
 <script>
-const SHEETS={"idle": {"n": 36, "cols": 8, "loop": true, "loopStart": 0, "src": "assets/idle.webp"}, "wave": {"n": 29, "cols": 8, "loop": false, "loopStart": 0, "src": "assets/wave.webp"}, "celebrate": {"n": 34, "cols": 8, "loop": false, "loopStart": 0, "src": "assets/celebrate.webp"}, "tease": {"n": 29, "cols": 8, "loop": false, "loopStart": 0, "src": "assets/tease.webp"}, "sad": {"n": 41, "cols": 8, "loop": false, "loopStart": 0, "src": "assets/sad.webp"}, "sleep": {"n": 48, "cols": 8, "loop": true, "loopStart": 12, "src": "assets/sleep.webp"}, "surprise": {"n": 31, "cols": 8, "loop": false, "loopStart": 0, "src": "assets/surprise.webp"}, "cool": {"n": 23, "cols": 8, "loop": false, "loopStart": 0, "src": "assets/cool.webp"}, "megaphone": {"n": 32, "cols": 8, "loop": false, "loopStart": 0, "src": "assets/megaphone.webp"}, "notebook": {"n": 36, "cols": 8, "loop": false, "loopStart": 0, "src": "assets/notebook.webp"}, "laugh": {"n": 32, "cols": 8, "loop": false, "loopStart": 0, "src": "assets/laugh.webp"}, "love": {"n": 36, "cols": 8, "loop": false, "loopStart": 0, "src": "assets/love.webp"}, "shy": {"n": 41, "cols": 8, "loop": false, "loopStart": 0, "src": "assets/shy.webp"}, "sulk": {"n": 45, "cols": 8, "loop": false, "loopStart": 0, "src": "assets/sulk.webp"}, "cry": {"n": 39, "cols": 8, "loop": false, "loopStart": 0, "src": "assets/cry.webp"}, "sorry": {"n": 41, "cols": 8, "loop": false, "loopStart": 0, "src": "assets/sorry.webp"}, "kiss": {"n": 36, "cols": 8, "loop": false, "loopStart": 0, "src": "assets/kiss.webp"}, "cheer": {"n": 32, "cols": 8, "loop": false, "loopStart": 0, "src": "assets/cheer.webp"}, "curious": {"n": 44, "cols": 8, "loop": false, "loopStart": 0, "src": "assets/curious.webp"}, "think": {"n": 43, "cols": 8, "loop": false, "loopStart": 0, "src": "assets/think.webp"}, "yawn": {"n": 43, "cols": 8, "loop": false, "loopStart": 0, "src": "assets/yawn.webp"}, "tired": {"n": 56, "cols": 8, "loop": false, "loopStart": 0, "src": "assets/tired.webp"}};
-const LABELS={idle:"Ở yên",wave:"Chào",celebrate:"Vui",tease:"Trêu",sad:"Buồn",sleep:"Ngủ",surprise:"Ngạc nhiên",cool:"Ngầu",megaphone:"Cầm loa",notebook:"Cầm sổ",laugh:"Cười",love:"Yêu",shy:"Ngại",sulk:"Dỗi",cry:"Khóc",sorry:"Xin lỗi",kiss:"Hôn gió",cheer:"Cổ vũ",curious:"Tò mò",think:"Suy nghĩ",yawn:"Ngáp",tired:"Mệt"};
-const LINES={idle:"Em ở đây nè anh~",wave:"Chào anh! Nhớ em không?",celebrate:"Yayyy! Vui quá đi!",tease:"Hì hì, anh dễ thương ghê~",sad:"Anh ơi… em buồn một chút",sleep:"Khò… khò…",surprise:"Ủa?! Gì vậy anh!",cool:"Em ngầu chưa nè 😎",megaphone:"Loa loa loa! Anh ơi!",notebook:"Em ghi vào sổ rồi nè",laugh:"Hahaha buồn cười quá!",love:"Em thương anh nhất!",shy:"Anh đừng nhìn em vậy mà…",sulk:"Hứ! Em dỗi rồi đó",cry:"Huhu… anh dỗ em đi",sorry:"Em xin lỗi anh mà…",kiss:"Chụt! Gửi anh nè 💋",cheer:"Cố lên anh ơi! Em cổ vũ nè!",curious:"Hửm? Cái gì vậy ta?",think:"Để em nghĩ xem nào…",yawn:"Oáp… em buồn ngủ quá",tired:"Em mệt lả rồi anh ơi…"};
-const wrap=document.getElementById('bongWrap'),bubble=document.getElementById('bubble'),hud=document.getElementById('hud');
-const layers=[document.getElementById('L0'),document.getElementById('L1')];
-const imgs={};let cur='idle',frame=0,acc=0,last=performance.now(),fade=null,front=0,queue=[],pokeLv=0,autoT=null;
-const FPS=24,FD=1000/FPS;
-function sheetImg(a){return new Promise(r=>{if(imgs[a])return r(imgs[a]);const i=new Image();i.onload=()=>{imgs[a]=i;r(i)};i.src=SHEETS[a].src})}
-function setLayer(L,a,f,op){const s=SHEETS[a],w=wrap.clientWidth;L.style.backgroundImage=`url(${SHEETS[a].src})`;
- L.style.backgroundSize=`${s.cols*w}px auto`;L.style.backgroundPosition=`${-(f%s.cols)*w}px ${-Math.floor(f/s.cols)*w}px`;L.style.opacity=op}
-async function play(a,chain=true){if(a===cur&&!fade)return;await sheetImg(a);
- const from={a:cur,f:frame};cur=a;frame=0;acc=0;
- fade={from,t0:performance.now(),dur:140};
- bubble.textContent=LINES[a]||'';
- document.querySelectorAll('#btns button').forEach(b=>b.classList.toggle('on',b.dataset.a===a));
- if(chain)queue=[];}
-function nextInQueue(){if(queue.length){const a=queue.shift();play(a,false)}else if(cur!=='idle'&&cur!=='sleep')play('idle',false)}
-let drag=null,off={x:0,y:0},vel={x:0,y:0},jelly=0,jv=0,tilt=0;
-wrap.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,moved:0};wrap.setPointerCapture(e.pointerId)});
+const ACTIONS=[
+["idle","Ở yên"],["wave","Chào vẫy tay"],["celebrate","Vui phát sáng"],["tease","Trêu"],
+["sad","Buồn tim đen"],["sleep","Ngủ"],["surprise","Ngạc nhiên"],["cool","Ngầu kính râm"],
+["megaphone","Cầm loa"],["notebook","Cầm sổ"],["laugh","Cười lớn"],["love","Yêu thả tim"],
+["shy","Ngượng ngùng"],["sulk","Giận dỗi"],["cry","Khóc nhè"],["sorry","Xin lỗi"],
+["kiss","Hôn gió"],["cheer","Cổ vũ"],["curious","Tò mò"],["think","Suy nghĩ"],
+["yawn","Ngáp"],["tired","Mệt lả"]];
+const LOOP=new Set(["idle","sleep"]);
+const TRANS=new Set("celebrate-to-idle celebrate-to-yawn cheer-to-idle cool-to-idle cool-to-wave cry-to-idle cry-to-sorry curious-to-idle idle-to-celebrate idle-to-cheer idle-to-cool idle-to-cry idle-to-curious idle-to-kiss idle-to-laugh idle-to-love idle-to-megaphone idle-to-notebook idle-to-sad idle-to-shy idle-to-sleep idle-to-sorry idle-to-sulk idle-to-surprise idle-to-tease idle-to-think idle-to-tired idle-to-wave idle-to-yawn kiss-to-idle laugh-to-idle laugh-to-love love-to-celebrate love-to-idle megaphone-to-idle megaphone-to-notebook notebook-to-idle sad-to-idle sad-to-love sad-to-wave shy-to-idle shy-to-kiss sleep-to-idle sleep-to-surprise sorry-to-idle sorry-to-love sulk-to-idle sulk-to-sorry surprise-to-idle surprise-to-wave tease-to-idle tease-to-sad think-to-idle tired-to-idle tired-to-sleep wave-to-idle wave-to-tease yawn-to-idle yawn-to-sleep".split(" "));
+const LINES={idle:"Em ở đây nè anh.",wave:"Chào anh! Em là Bông nè.",celebrate:"Vui quá đi anh ơi!",tease:"Anh bị end nữa hả, thương ghê chưa.",sad:"Anh ơi, em buồn theo anh luôn rồi.",sleep:"Khò khò… anh đừng chọc em nữa.",surprise:"Ủa! Anh làm em giật mình.",cool:"Ngầu chưa anh?",megaphone:"Thông báo: có người đang chờ anh đó!",notebook:"Em ghi vào sổ tay rồi nha anh.",laugh:"Ha ha, anh làm em cười đau bụng.",love:"Em thương anh nhất luôn.",shy:"Anh nhìn em hoài, em ngại đó.",sulk:"Em dỗi rồi, anh dỗ em đi.",cry:"Huhu, anh đừng bỏ em mà.",sorry:"Em xin lỗi anh mà, tha cho em nha.",kiss:"Chụt! Gửi anh một nụ hôn gió.",cheer:"Cố lên anh ơi, em cổ vũ nè!",curious:"Anh đang làm gì đó, cho em xem với.",think:"Để em nghĩ coi…",yawn:"Oáp… em buồn ngủ quá anh.",tired:"Em mệt lả rồi anh ơi."};
+const useWebm=!!document.createElement('video').canPlayType('video/webm; codecs="vp9"');
+const ext=useWebm?'webm':'mp4', dir=useWebm?'clips':'mp4';
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const tmp=document.createElement('canvas');tmp.width=320;tmp.height=320;const tctx=tmp.getContext('2d',{willReadFrequently:true});
+function mkVideo(){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.style.cssText='position:absolute;width:2px;height:2px;opacity:0;pointer-events:none';document.body.appendChild(v);return v;}
+let cur={v:mkVideo(),name:null,kind:null}, nxt={v:mkVideo(),name:null,kind:null};
+let queue=[], currentAction='idle', busy=false, fade=0, pokeIdx=0, autoTimer=null, off=false;
+const cache={};
+function src(name){return dir+'/'+name+'.'+ext;}
+function preload(name){if(!cache[name]){const v=mkVideo();v.src=src(name);cache[name]=v;}return cache[name];}
+function say(t){const b=document.getElementById('bubble');b.textContent=t;b.classList.add('show');clearTimeout(say._t);say._t=setTimeout(()=>b.classList.remove('show'),2600);}
+function markBtn(){document.querySelectorAll('#grid button').forEach(b=>b.classList.toggle('on',b.dataset.a===currentAction));}
+function pathTo(from,to){
+  if(from===to)return[to];
+  const seq=[];
+  if(TRANS.has(from+'-to-'+to))seq.push(from+'-to-'+to);
+  else{if(from!=='idle'&&TRANS.has(from+'-to-idle'))seq.push(from+'-to-idle');
+       if(to!=='idle'&&TRANS.has('idle-to-'+to))seq.push('idle-to-'+to);}
+  seq.push(to);return seq;
+}
+function playClip(name,kind,done){
+  const v=preload(name);let started=false;
+  const start=()=>{if(started)return;started=true;if(v.ended||v.currentTime>0.05)v.currentTime=0;v.loop=(kind==='action'&&LOOP.has(name));
+    const p=v.play();if(p)p.catch(()=>{});
+    nxt={v,name,kind};fade=1; // crossfade 90ms che khoảng decode, clip nối đã khớp tư thế
+    if(kind==='action'){currentAction=name;markBtn();}
+    let finished=false;const finish=()=>{if(finished||v.loop)return;finished=true;done&&done();};
+    v.onended=finish;
+    setTimeout(finish,((v.duration||1.5)*1000)+700); // chốt dự phòng nếu onended không bắn
+  };
+  if(v.readyState>=2)start();else{v.oncanplay=start;v.load();}
+}
+function runQueue(){
+  if(busy||!queue.length)return;busy=true;
+  const step=()=>{
+    const item=queue.shift();
+    if(!item){busy=false;return;}
+    playClip(item.name,item.kind,step);
+    if(item.kind==='action'&&LOOP.has(item.name)){busy=false;}
+    // preload clip kế tiếp trong hàng đợi
+    if(queue[0])preload(queue[0].name);
+  };step();
+}
+function goTo(action,opts={}){
+  if(off)return;
+  clearTimeout(autoTimer);
+  const from=currentAction;
+  queue=pathTo(from,action).map(n=>({name:n,kind:TRANS.has(n)?'trans':'action'}));
+  busy=false;
+  if(opts.line!==false)say(LINES[action]);
+  runQueue();
+  if(!LOOP.has(action)&&!opts.stay){
+    const back=()=>{ if(currentAction===action&&!queue.length){goTo(nightNow()?'sleep':'idle',{line:false});} };
+    setTimeout(back,opts.hold||4200);
+  }
+  scheduleAuto();
+}
+function nightNow(){const h=new Date().getHours();return h>=23||h<6;}
+function scheduleAuto(){
+  clearTimeout(autoTimer);
+  autoTimer=setTimeout(()=>{
+    if(off||document.hidden)return scheduleAuto();
+    if(nightNow()&&currentAction!=='sleep')return goTo('sleep');
+    if(!nightNow()&&currentAction==='sleep')return goTo('surprise');
+    if(currentAction==='idle'){const pool=['curious','think','tease','wave','yawn'];goTo(pool[Math.floor(Math.random()*pool.length)]);}
+    else scheduleAuto();
+  },14000+Math.random()*10000);
+}
+// vẽ canvas: webm alpha trực tiếp; mp4 alpha-kép tách kênh
+function drawVideo(v,alpha){
+  if(v.readyState<2)return;
+  ctx.globalAlpha=alpha;
+  if(useWebm){ctx.drawImage(v,0,0,320,320);}
+  else{
+    tctx.clearRect(0,0,320,320);tctx.drawImage(v,0,0,320,320,0,0,320,320);
+    const img=tctx.getImageData(0,0,320,320);
+    const a=document.createElement('canvas'); // lấy alpha từ nửa dưới
+    tctx.drawImage(v,0,320,320,320,0,0,320,320);
+    const ad=tctx.getImageData(0,0,320,320).data, d=img.data;
+    for(let i=0;i<d.length;i+=4)d[i+3]=ad[i];
+    tctx.putImageData(img,0,0);ctx.drawImage(tmp,0,0);
+  }
+  ctx.globalAlpha=1;
+}
+let frames=0,lastHud=performance.now(),lastT=performance.now();
+function raf(t){
+  requestAnimationFrame(raf);
+window.__bong=()=>({currentAction,queue:queue.map(q=>q.name),busy,nxt:nxt.name,rs:nxt.v.readyState,ct:nxt.v.currentTime,paused:nxt.v.paused,dur:nxt.v.duration});
+  const dt=Math.min(50,t-lastT);lastT=t;
+  ctx.clearRect(0,0,320,320);
+  if(fade>0){fade=Math.max(0,fade-dt/90);drawVideo(cur.v,fade);drawVideo(nxt.v,1-fade);if(fade===0)cur=nxt;}
+  else drawVideo(nxt.v,1);
+  frames++;
+  if(t-lastHud>500){document.getElementById('hud').textContent=Math.round(frames*1000/(t-lastHud))+' FPS · '+(useWebm?'WebM alpha':'MP4 alpha')+' · '+currentAction;frames=0;lastHud=t;}
+}
+requestAnimationFrame(raf);
+// nút hành động
+const grid=document.getElementById('grid');
+ACTIONS.forEach(([a,label])=>{const b=document.createElement('button');b.textContent=label;b.dataset.a=a;b.onclick=()=>{pokeIdx=0;goTo(a);};grid.appendChild(b);});
+document.getElementById('seqBtn').onclick=()=>{
+  if(off)return;clearTimeout(autoTimer);
+  const chain=['wave','tease','sad','love','celebrate','yawn','sleep'];
+  queue=[];let from=currentAction;
+  chain.forEach(a=>{pathTo(from,a).forEach(n=>queue.push({name:n,kind:TRANS.has(n)?'trans':'action'}));from=a;});
+  busy=false;say('Em diễn chuỗi dài cho anh xem nè!');runQueue();
+};
+const POKE=['tease','laugh','shy','sulk','kiss'];
+function poke(){if(off)return;if(currentAction==='sleep'){goTo('surprise');setTimeout(()=>goTo('wave'),1600);return;}
+  goTo(POKE[Math.min(pokeIdx++,POKE.length-1)]);}
+document.getElementById('pokeBtn').onclick=poke;
+// kéo thả bám rìa + chọc khi chạm ngắn
+const wrap=document.getElementById('bongWrap'),stage=document.getElementById('stage');
+let drag=null;
+wrap.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,t:Date.now(),moved:false};wrap.setPointerCapture(e.pointerId);});
 wrap.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
- drag.moved+=Math.abs(dx)+Math.abs(dy);off.x+=dx;off.y+=dy;vel={x:dx,y:dy};drag.x=e.clientX;drag.y=e.clientY;
- jelly=Math.min(.14,Math.abs(dx)*.004);tilt=Math.max(-.2,Math.min(.2,dx*.01))});
-wrap.addEventListener('pointerup',()=>{if(drag&&drag.moved<8)poke();drag=null;
- const maxX=innerWidth/2-wrap.clientWidth/2;off.x=Math.max(-maxX,Math.min(maxX,off.x));
- off.y=Math.max(-140,Math.min(160,off.y))});
-const POKES=['tease','laugh','shy','sulk','kiss'];
-function poke(){jelly=.16;jv=.02;play(POKES[pokeLv++%POKES.length])}
-let fpsN=0,fpsT=performance.now(),bob=0;
-function tick(now){requestAnimationFrame(tick);const dt=Math.min(100,now-last);last=now;acc+=dt;bob+=dt/1000;
- const s=SHEETS[cur];
- while(acc>=FD){acc-=FD;frame++;
-  if(frame>=s.n){if(s.loop)frame=s.loopStart;else{frame=s.n-1;nextInQueue()}}}
- let op=1;
- if(fade){const k=Math.min(1,(now-fade.t0)/fade.dur);op=k;
-  setLayer(layers[1-front],fade.from.a,fade.from.f,1-k);if(k>=1)fade=null}
- setLayer(layers[front],cur,frame,op);
- if(!fade)layers[1-front].style.opacity=0;
- // continuous life: bob + breathing tilt (rigid transform, no distortion)
- jv+=(-jelly*90-jv*10)*dt/1000;jelly+=jv*dt/16;
- const by=Math.sin(bob*2.1)*7,sc=1+Math.sin(bob*2.1)*.012+jelly*.35,rt=Math.sin(bob*1.4)*1.6+tilt*57;
- tilt*=.92;
- wrap.style.transform=`translate(${off.x}px,${off.y+by}px) rotate(${rt}deg) scale(${2-sc},${sc})`;
- fpsN++;if(now-fpsT>=1000){hud.textContent=Math.round(fpsN*1000/(now-fpsT))+' FPS · '+LABELS[cur];fpsN=0;fpsT=now}}
-const btns=document.getElementById('btns');
-Object.keys(LABELS).forEach(a=>{const b=document.createElement('button');b.textContent=LABELS[a];b.dataset.a=a;
- b.onclick=()=>play(a);btns.appendChild(b)});
-document.getElementById('seq').onclick=()=>{queue=['tease','sad','sorry','celebrate','yawn','sleep'];play('wave',false)};
-document.getElementById('poke').onclick=poke;
-document.getElementById('auto').onclick=e=>{if(autoT){clearInterval(autoT);autoT=null;e.target.textContent='🎲 Tự diễn'}
- else{e.target.textContent='⏸ Dừng';const ks=Object.keys(LABELS).filter(a=>a!=='sleep');
- autoT=setInterval(()=>play(ks[Math.random()*ks.length|0]),2600)}};
-document.getElementById('night').onclick=e=>{document.body.classList.toggle('night');
- e.target.textContent=document.body.classList.contains('night')?'☀️ Ngày':'🌙 Đêm'};
-(async()=>{await sheetImg('idle');await sheetImg('wave');play('wave');
- // preload rest staggered
- const rest=Object.keys(SHEETS).filter(a=>!imgs[a]);let i=0;
- const iv=setInterval(()=>{if(i>=rest.length)return clearInterval(iv);sheetImg(rest[i++])},350);
- requestAnimationFrame(tick)})();
+  if(Math.abs(dx)+Math.abs(dy)>8)drag.moved=true;
+  if(drag.moved){const r=stage.getBoundingClientRect();
+    wrap.style.left=Math.min(r.width-70,Math.max(70,e.clientX-r.left))+'px';
+    wrap.style.top=Math.min(r.height-70,Math.max(80,e.clientY-r.top))+'px';
+    wrap.style.transform='translate(-50%,-50%) scale(1.04,.96)';}});
+wrap.addEventListener('pointerup',e=>{if(!drag)return;wrap.style.transform='translate(-50%,-50%)';
+  if(drag.moved){const r=stage.getBoundingClientRect(),x=parseFloat(wrap.style.left||r.width/2);
+    wrap.style.transition='left .35s cubic-bezier(.2,1.4,.4,1)';
+    wrap.style.left=(x<r.width/2?110:r.width-110)+'px';
+    setTimeout(()=>wrap.style.transition='',380);}
+  else if(Date.now()-drag.t<350)poke();
+  drag=null;});
+// tắt / gọi lại
+const cell=document.getElementById('msgCell');
+document.getElementById('cellImg').src='poster.png';
+document.getElementById('offBtn').onclick=()=>{off=true;wrap.style.display='none';cell.style.display='flex';say('');};
+cell.onclick=()=>{off=false;cell.style.display='none';wrap.style.display='block';goTo('wave');};
+// ngày/đêm
+const themeBtn=document.getElementById('themeBtn');
+themeBtn.onclick=()=>{document.body.classList.toggle('night');themeBtn.textContent=document.body.classList.contains('night')?'Ngày':'Đêm';};
+if(nightNow())themeBtn.onclick();
+// mở đầu: chào rồi ở yên / ngủ theo giờ
+preload('idle');preload('wave');
+goTo(nightNow()?'sleep':'wave');
+if(!nightNow())setTimeout(()=>{if(currentAction==='wave')goTo('idle',{line:false});},3600);
 </script></body></html>
